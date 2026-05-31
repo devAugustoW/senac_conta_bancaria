@@ -1,0 +1,231 @@
+RELATORIO_TDD.txt
+Atividade: Desenvolvimento Orientado a Testes (TDD) com Testes Unitários
+Cenário: Sistema de Conta Bancária
+Ciclo obrigatório: RED → GREEN → REFACTOR
+
+RED -> GREEN -> REFACTOR
+1) Teste de falha (Depósito válido)
+RED (teste falha)
+- Arquivo de teste criado: test_conta.py
+- Teste escrito: criar Conta, depositar 100 e verificar saldo == 100.
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+
+========================== ERRORS ===========================
+______________ ERROR collecting test_conta.py _______________
+ImportError while importing test module '/Users/amarante/Cursos/Senac/Verificacao/atividade_tdd/test_conta.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_conta.py:1: in <module>
+    from conta import Conta
+E   ImportError: cannot import name 'Conta' from 'conta' (/Users/amarante/Cursos/Senac/Verificacao/atividade_tdd/conta.py)
+================== short test summary info ==================
+ERROR test_conta.py
+!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!
+1 error in 0.06s
+
+GREEN (mínimo para passar)
+- Implementação mínima em conta.py:
+  - Criar a classe `Conta`.
+  - Criar o atributo `saldo` inicializado em 0.
+  - Criar o método `depositar(valor)` somando no saldo.
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+.                                                                                                                         [100%]
+1 passed in 0.01s
+
+REFACTOR
+- Não aplicado nesta etapa (código ainda mínimo, sem duplicação).
+
+
+2) Depósito negativo inválido
+
+RED (teste falha)
+- Teste criado: `test_deposito_negativo_invalido`
+- Teste escrito: depositar -10 deve lançar ValueError.
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+.F                                                                   [100%]
+================================= FAILURES =================================
+_____________________ test_deposito_negativo_invalido ______________________
+
+    def test_deposito_negativo_invalido():
+        c = Conta()
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+test_conta.py:11: Failed
+========================= short test summary info ==========================
+FAILED test_conta.py::test_deposito_negativo_invalido - Failed: DID NOT RAISE <class 'ValueError'>
+1 failed, 1 passed in 0.03s
+
+GREEN (mínimo para passar)
+- Implementação mínima em conta.py:
+  - Em `depositar`, se `valor < 0`, lançar `ValueError("valor negativo invalido")`.
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+..                                                                   [100%]
+2 passed in 0.01s
+
+REFACTOR
+- Não aplicado nesta etapa.
+
+
+3) Saque maior que saldo inválido
+
+RED (teste falha)
+- Teste criado: `test_saque_maior_que_saldo_invalido`
+- Teste escrito: com saldo 50, sacar 60 deve lançar ValueError.
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+..F                                                                  [100%]
+================================= FAILURES =================================
+___________________ test_saque_maior_que_saldo_invalido ____________________
+
+    def test_saque_maior_que_saldo_invalido():
+        c = Conta()
+        c.depositar(50)
+        with pytest.raises(ValueError):
+>           c.sacar(60)
+            ^^^^^^^
+E           AttributeError: 'Conta' object has no attribute 'sacar'
+
+test_conta.py:18: AttributeError
+========================= short test summary info ==========================
+FAILED test_conta.py::test_saque_maior_que_saldo_invalido - AttributeError:'Conta' object has no attribute 'sacar'
+1 failed, 2 passed in 0.03s
+
+GREEN (mínimo para passar)
+- Implementação mínima em conta.py:
+  - Criar método `sacar(valor)`.
+  - Se `valor > saldo`, lançar `ValueError("saldo insuficiente")`.
+  - Subtrair do saldo quando permitido.
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+...                                                                  [100%]
+3 passed in 0.01s
+
+REFACTOR
+- Não aplicado nesta etapa.
+
+
+4) Saque válido diminui saldo (teste incremental)
+
+RED
+- Teste criado/adicionado: `test_saque_valido_diminui_saldo`
+- Teste escrito: com saldo 80, sacar 30 deve resultar em saldo 50.
+Observação:
+- Ao adicionar este teste, ele já passou na primeira execução, pois o método `sacar` já
+  fazia a subtração corretamente desde a etapa anterior.
+
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+....                                                                 [100%]
+4 passed in 0.01s
+
+GREEN
+- Sem alteração em `conta.py` (comportamento já implementado e validado).
+
+REFACTOR
+- Não aplicado nesta etapa.
+
+
+5) Transferência entre contas
+
+RED (teste falha)
+- Teste criado: `test_transferencia_entre_contas`
+- Teste escrito: transferir 70 de A (saldo 200) para B deve deixar A=130 e B=70.
+Evidência:
+(cole aqui a saída do `pytest -q` após adicionar o teste e antes de alterar `conta.py`)
+
+GREEN (mínimo para passar)
+- Implementação mínima em conta.py:
+  - Criar método `transferir(destino, valor)`.
+  - Subtrair do saldo de origem e somar no saldo de destino.
+  - (por enquanto) não validar negativo aqui; faremos isso em outra etapa.
+Evidência:
+(cole aqui a saída do `pytest -q` após implementar `transferir`)
+
+REFACTOR
+- Não aplicado nesta etapa.
+
+
+5) Transferência entre contas
+
+RED (teste falha)
+- Teste criado: `test_transferencia_entre_contas`
+- Teste escrito: transferir 70 de A (saldo 200) para B deve deixar A=130 e B=70.
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+....F                                                                [100%]
+================================= FAILURES =================================
+_____________________ test_transferencia_entre_contas ______________________
+
+    def test_transferencia_entre_contas():
+        a = Conta()
+        b = Conta()
+        a.depositar(200)
+    
+>       a.transferir(b, 70)
+        ^^^^^^^^^^^^
+E       AttributeError: 'Conta' object has no attribute 'transferir'
+
+test_conta.py:31: AttributeError
+========================= short test summary info ==========================
+FAILED test_conta.py::test_transferencia_entre_contas - AttributeError: 'Conta' object has no attribute 'transferir'
+1 failed, 4 passed in 0.04s
+
+GREEN (mínimo para passar)
+- Implementação mínima em conta.py:
+  - Criar método `transferir(destino, valor)`.
+  - Usar `sacar(valor)` na origem e `depositar(valor)` no destino (reaproveita regra de saldo insuficiente).
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+.....                                                                [100%]
+5 passed in 0.01s
+
+REFACTOR
+- Não aplicado nesta etapa.
+
+
+6) Transferência com valor negativo inválido
+RED (teste falha)
+- Teste criado: `test_transferencia_valor_negativo_invalido`
+- Teste escrito: transferir -1 deve lançar ValueError.
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+......                                                               [100%]
+6 passed in 0.01s
+
+GREEN (mínimo para passar)
+- Implementação mínima em conta.py:
+  - Em `transferir`, se `valor < 0`, lançar `ValueError("valor negativo invalido")`.
+Evidência:
+(cole aqui a saída do `pytest -q` após implementar a validação)
+
+REFACTOR
+- Não aplicado nesta etapa.
+
+
+7) Transferência sem saldo inválida
+
+RED (teste falha)
+- Teste criado: `test_transferencia_sem_saldo_invalida`
+- Teste escrito: transferir 10 de uma conta com saldo 0 deve lançar ValueError.
+Evidência:
+~/Cursos/Senac/Verificacao/atividade_tdd main* ❯ pytest -q
+.......                                                              [100%]
+7 passed in 0.01s
+
+GREEN (mínimo para passar)
+- Implementação mínima em conta.py:
+  - Garantir que `transferir` bloqueie quando não houver saldo (via `sacar`).
+Evidência:
+(cole aqui a saída do `pytest -q` após ajuste, se necessário)
+
+REFACTOR
+- Não aplicado nesta etapa.
